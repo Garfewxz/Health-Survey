@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>ฟอร์มแบบสอบถามสุขภาพ</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f9ff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+    }
+    .container {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        width: 350px;
+    }
+    h2 {
+        text-align: center;
+        color: #007bff;
+    }
+    label {
+        margin-top: 10px;
+        display: block;
+        font-weight: bold;
+    }
+    input, textarea, button {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+    }
+    textarea {
+        resize: vertical;
+    }
+    button {
+        background: #007bff;
+        color: white;
+        border: none;
+        cursor: pointer;
+        margin-top: 15px;
+    }
+    button:hover {
+        background: #0056b3;
+    }
+    .error {
+        color: red;
+        font-size: 0.9em;
+        margin-top: 3px;
+    }
+    /* Modal */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.4);
+        justify-content: center;
+        align-items: center;
+    }
+    .modal-content {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>แบบสอบถามสุขภาพ</h2>
+    <form id="healthForm">
+        <label>อายุ:</label>
+        <input type="number" id="age" min="15" max="60">
+        <div class="error" id="ageError"></div>
+
+        <label>เพศ:</label>
+        <input type="radio" name="gender" value="ชาย"> ชาย
+        <input type="radio" name="gender" value="หญิง"> หญิง
+        <div class="error" id="genderError"></div>
+
+        <label>น้ำหนัก (กก.):</label>
+        <input type="number" id="weight" min="1">
+        <div class="error" id="weightError"></div>
+
+        <label>ส่วนสูง (ซม.):</label>
+        <input type="number" id="height" min="1">
+        <div class="error" id="heightError"></div>
+
+        <label>
+            <input type="checkbox" id="diseaseChk"> มีโรคประจำตัว
+        </label>
+        <textarea id="diseaseDetail" placeholder="กรอกรายละเอียดโรคประจำตัว" style="display:none;"></textarea>
+        <div class="error" id="diseaseError"></div>
+
+        <button type="submit">ส่งข้อมูล</button>
+    </form>
+</div>
+
+<!-- Modal -->
+<div class="modal" id="resultModal">
+    <div class="modal-content" id="modalMessage"></div>
+</div>
+
+<script>
+const healthForm = document.getElementById('healthForm');
+const diseaseChk = document.getElementById('diseaseChk');
+const diseaseDetail = document.getElementById('diseaseDetail');
+const modal2 = document.getElementById('resultModal');
+const modalMsg2 = document.getElementById('modalMessage');
+
+diseaseChk.addEventListener('change', () => {
+    diseaseDetail.style.display = diseaseChk.checked ? 'block' : 'none';
+});
+
+modal2.addEventListener('click', () => modal2.style.display = 'none');
+
+healthForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    document.querySelectorAll('.error').forEach(el => el.textContent = "");
+
+    let age = parseInt(document.getElementById('age').value);
+    let gender = document.querySelector('input[name="gender"]:checked');
+    let weight = parseFloat(document.getElementById('weight').value);
+    let height = parseFloat(document.getElementById('height').value);
+    let hasDisease = diseaseChk.checked;
+    let diseaseText = diseaseDetail.value.trim();
+
+    let valid = true;
+
+    if (isNaN(age) || age < 15 || age > 60) {
+        document.getElementById('ageError').textContent = "อายุต้องอยู่ระหว่าง 15-60 ปี";
+        valid = false;
+    }
+    if (!gender) {
+        document.getElementById('genderError').textContent = "กรุณาเลือกเพศ";
+        valid = false;
+    }
+    if (isNaN(weight) || weight <= 0) {
+        document.getElementById('weightError').textContent = "กรุณากรอกน้ำหนักที่ถูกต้อง";
+        valid = false;
+    }
+    if (isNaN(height) || height <= 0) {
+        document.getElementById('heightError').textContent = "กรุณากรอกส่วนสูงที่ถูกต้อง";
+        valid = false;
+    }
+    if (hasDisease && diseaseText === "") {
+        document.getElementById('diseaseError').textContent = "กรุณากรอกรายละเอียดโรคประจำตัว";
+        valid = false;
+    }
+
+    if (!valid) return;
+
+    let bmi = weight / ((height / 100) ** 2);
+    let category = "";
+    if (bmi < 18.5) category = "น้ำหนักน้อย";
+    else if (bmi < 24.9) category = "ปกติ";
+    else if (bmi < 29.9) category = "น้ำหนักเกิน";
+    else category = "อ้วน";
+
+    modalMsg2.innerHTML = `BMI ของคุณคือ: <b>${bmi.toFixed(2)}</b> (${category})`;
+    modal2.style.display = 'flex';
+});
+</script>
+
+</body>
+</html>
